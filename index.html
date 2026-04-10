@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Самостоятельная работа № 10</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #fce4ec;
+            font-family: 'Segoe UI', 'Arial', 'Helvetica', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .app-container {
+            max-width: 1300px;
+            width: 100%;
+            background-color: #fef0f3;
+            border-radius: 32px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+            padding: 25px 30px 35px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #8b3c3c;
+            padding-bottom: 10px;
+        }
+        .work-title {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #6b1e1e;
+            margin-bottom: 8px;
+        }
+        .main-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #6b1e1e;
+        }
+        .progress-area {
+            background-color: #f8d7da;
+            border-radius: 60px;
+            padding: 8px 20px;
+            display: inline-block;
+            margin-top: 12px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: #4a1010;
+        }
+        .page {
+            display: none;
+            animation: fade 0.3s ease;
+        }
+        .active-page {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .task-card {
+            background: #fff6f8;
+            border-radius: 28px;
+            padding: 20px 25px;
+            margin: 20px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .task-title {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #6b1e1e;
+            margin-bottom: 15px;
+            border-left: 8px solid #b95c5c;
+            padding-left: 18px;
+        }
+        .task-theme {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #8b3c3c;
+            margin-bottom: 10px;
+        }
+        .task-instr {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #a14444;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        .flex-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        button {
+            background-color: #9e3c3c;
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            padding: 12px 28px;
+            border-radius: 48px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        button:hover {
+            background-color: #782c2c;
+            transform: scale(0.97);
+        }
+        button:disabled {
+            background-color: #b87a7a;
+            cursor: not-allowed;
+        }
+        .check-btn {
+            background-color: #2d6a4f;
+        }
+        .check-btn:hover {
+            background-color: #1e4d39;
+        }
+        .check-feedback {
+            font-weight: bold;
+            font-size: 1rem;
+            padding: 6px 14px;
+            border-radius: 40px;
+            display: inline-block;
+        }
+        .error-feedback {
+            color: #d32f2f;
+            background: #ffebee;
+        }
+        .success-feedback {
+            color: #1e4d39;
+            background: #e6f4ea;
+        }
+        input, select, textarea {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #3d1a1a;
+            background: #fffafc;
+            border: 2px solid #d99b9b;
+            border-radius: 18px;
+            padding: 8px 12px;
+            font-family: monospace;
+            outline: none;
+        }
+        textarea {
+            width: 100%;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            font-weight: bold;
+            resize: vertical;
+        }
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, auto));
+            gap: 16px 25px;
+            justify-content: space-between;
+        }
+        .example-item {
+            background: #ffeef2;
+            border-radius: 20px;
+            padding: 8px 12px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #5c1a1a;
+        }
+        .example-item input {
+            font-size: 1.2rem;
+            width: 80px;
+            font-weight: bold;
+        }
+        .clocks-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .clock-card {
+            text-align: center;
+            background: #ffeef2;
+            padding: 15px;
+            border-radius: 28px;
+            width: 220px;
+        }
+        .clock-canvas {
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+        .clock-select {
+            width: 160px;
+            margin-top: 10px;
+        }
+        .expr-line {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #6b1e1e;
+        }
+        .step-select {
+            width: 36px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            padding: 4px;
+            border-radius: 30px;
+            position: relative;
+            top: -12px;
+        }
+        .order-wrap {
+            margin-top: 40px;
+        }
+        .pair-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .pair-table td {
+            padding: 14px;
+            border-bottom: 1px solid #dba1a1;
+            font-weight: bold;
+        }
+        .result-final {
+            background: #fce4ec;
+            padding: 20px;
+            border-radius: 32px;
+            text-align: center;
+            position: relative;
+            overflow: visible;
+        }
+        .flower-animation {
+            position: relative;
+            width: 100%;
+            min-height: 450px;
+            margin-top: 20px;
+            pointer-events: none;
+            overflow: visible;
+        }
+        .flower {
+            position: absolute;
+            bottom: 0;
+            font-size: 18px;
+            pointer-events: none;
+            animation: flyRandom 3.2s ease-out forwards;
+            filter: drop-shadow(0 0 2px rgba(0,0,0,0.2));
+            z-index: 5;
+            will-change: transform;
+        }
+        @keyframes flyRandom {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-700px) translateX(calc(-180px + 360px * var(--dir, 1))) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        .register-block {
+            text-align: center;
+            background: #f9e2e7;
+            padding: 30px;
+            border-radius: 48px;
+        }
+        .register-block input {
+            font-size: 1.4rem;
+            padding: 12px 18px;
+            width: 320px;
+            margin: 15px;
+            font-weight: bold;
+        }
+        .label-name {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #6b1e1e;
+        }
+        .error-msg {
+            color: #b91c1c;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+        .motivation {
+            font-size: 1.3rem;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #4a1010;
+        }
+        .task5-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: #fef0f3;
+            padding: 12px;
+            border-radius: 24px;
+            margin-bottom: 20px;
+        }
+        .unit-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .unit-row input {
+            width: 90px;
+            margin-left: 5px;
+        }
+        .reminder {
+            font-weight: bold;
+            margin-top: 15px;
+            color: #9e3c3c;
+            background: #ffefef;
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 40px;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appContainer">
+    <div class="header">
+        <div class="work-title">Самостоятельная работа № 10</div>
+        <div class="main-title">Я считаю, я решаю, я всё точно понимаю!</div>
+        <div class="progress-area" id="progressDisplay">Верно: 0 / 9</div>
+    </div>
+
+    <!-- ТИТУЛЬНАЯ СТРАНИЦА (1 из 11) -->
+    <div id="pageTitle" class="page active-page">
+        <div class="register-block">
+            <div class="label-name">📋 Фамилия, имя</div>
+            <input type="text" id="studentNameInput" autocomplete="off" placeholder="Иванова Анна">
+            <div id="nameError" class="error-msg"></div>
+            <div><button id="startBtn">Начать решать</button></div>
+        </div>
+    </div>
+
+    <div id="pagesContainer"></div>
+</div>
+
+<script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzlqbLkEwFBmVuuo1o0Xj3SuJHe7BAuZHPgPaeydfyh3rEcsw5p2f8LkZziPaElGUgncA/exec';
+    
+    let taskScore = new Array(10).fill(false);
+    let taskAttempted = new Array(10).fill(false);
+    let currentPage = 0;
+    let studentFullName = "";
+    let totalCorrect = 0;
+    let sendInProgress = false;
+    let pages = {};
+    let flowerInterval = null;
+    const checkers = {};
+
+    function updateProgressUI() {
+        totalCorrect = taskScore.slice(1,10).filter(v => v === true).length;
+        document.getElementById('progressDisplay').innerText = `Верно: ${totalCorrect} / 9`;
+    }
+    
+    function enableNextButton(pageId) {
+        const nextBtn = document.getElementById(`nextBtn_${pageId}`);
+        if(nextBtn) nextBtn.disabled = false;
+    }
+    
+    function showFeedback(taskId, isCorrect) {
+        const feedbackSpan = document.getElementById(`feedback_${taskId}`);
+        if(feedbackSpan) {
+            if(isCorrect) {
+                feedbackSpan.innerHTML = "✅ Верно! Молодец!";
+                feedbackSpan.className = "check-feedback success-feedback";
+            } else {
+                feedbackSpan.innerHTML = "❌ Неверно. Решай дальше и будь внимательней!";
+                feedbackSpan.className = "check-feedback error-feedback";
+            }
+            setTimeout(() => {
+                if(feedbackSpan) feedbackSpan.innerHTML = "";
+            }, 2800);
+        }
+    }
+    
+    function registerCheck(taskId, isCorrect) {
+        if(!taskAttempted[taskId] && isCorrect) {
+            taskScore[taskId] = true;
+            taskAttempted[taskId] = true;
+            updateProgressUI();
+            showFeedback(taskId, true);
+        } else if(!taskAttempted[taskId] && !isCorrect) {
+            taskAttempted[taskId] = true;
+            taskScore[taskId] = false;
+            updateProgressUI();
+            showFeedback(taskId, false);
+        } else {
+            if(taskScore[taskId]) showFeedback(taskId, true);
+            else showFeedback(taskId, false);
+        }
+        enableNextButton(taskId);
+    }
+    
+    function normalizeAnswer(str) {
+        if(str === undefined || str === null) return "";
+        let s = String(str).trim().toLowerCase();
+        s = s.replace(/\s+/g, '');
+        s = s.replace(/[×*xх]/g, '*');
+        s = s.replace(/[÷/]/g, ':');
+        s = s.replace(/\(кг\)|\(см\)|\(м\)|\(к\)|\(дм\)|\(мм\)|кг|см|м|дм|мм|к/g, '');
+        s = s.replace(/[^0-9*:+\-()]/g, '');
+        return s;
+    }
+    
+    // ========= ЗАДАНИЕ 1 =========
+    function buildTask1() {
+        const questions = ["3х4","4:1","7х5","12:4","8х8","36:9","9х0","21:7","8х7","42:6","9х9","0:81","3х7","9:9","28:4","7х9"];
+        let html = `<div class="task-card"><div class="task-title">Задание 1</div><div class="task-theme">Таблица умножения и деления</div>
+        <div class="task-instr">Запиши результаты действий.</div><div class="grid-inputs" id="task1Grid">`;
+        for(let i=0;i<questions.length;i++) {
+            html += `<div class="example-item">${questions[i]} = <input type="text" id="task1_${i}" autocomplete="off"></div>`;
+        }
+        html += `</div></div>`;
+        return html;
+    }
+    checkers[1] = () => {
+        const answers = [12,4,35,3,64,4,0,3,56,7,81,0,21,1,7,63];
+        for(let i=0;i<answers.length;i++) {
+            let val = document.getElementById(`task1_${i}`)?.value.trim();
+            let num = parseFloat(normalizeAnswer(val));
+            if(isNaN(num) || Math.abs(num - answers[i]) > 0.001) return false;
+        }
+        return true;
+    };
+    
+    // ========= ЗАДАНИЕ 2 (часы со стрелками) =========
+    function buildTask2() {
+        const clocks = [
+            { hour: 2, minute: 0, type: "acute", name: "Острый угол" },
+            { hour: 3, minute: 0, type: "right", name: "Прямой угол" },
+            { hour: 5, minute: 0, type: "obtuse", name: "Тупой угол" }
+        ];
+        let html = `<div class="task-card"><div class="task-title">Задание 2</div><div class="task-theme">Угол. Виды углов</div>
+        <div class="task-instr">Какой угол показывают стрелки часов? Выбери верное название из списка.</div>
+        <div class="clocks-container" id="clocksContainer">`;
+        for(let i=0; i<clocks.length; i++) {
+            html += `
+                <div class="clock-card">
+                    <canvas id="clockCanvas_${i}" class="clock-canvas" width="160" height="160"></canvas>
+                    <select id="clockSelect_${i}" class="clock-select" autocomplete="off">
+                        <option value="" disabled selected>— выбери —</option>
+                        <option value="acute">Острый угол</option>
+                        <option value="right">Прямой угол</option>
+                        <option value="obtuse">Тупой угол</option>
+                    </select>
+                </div>
+            `;
+        }
+        html += `</div></div>`;
+        const draw = () => {
+            for(let i=0; i<clocks.length; i++) {
+                const canvas = document.getElementById(`clockCanvas_${i}`);
+                if(!canvas) continue;
+                const ctx = canvas.getContext('2d');
+                const w = 160, h = 160;
+                const centerX = 80, centerY = 80;
+                const radius = 70;
+                ctx.clearRect(0, 0, w, h);
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+                ctx.fillStyle = "#fff8f0";
+                ctx.fill();
+                ctx.strokeStyle = "#6b1e1e";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                for(let hh = 1; hh <= 12; hh++) {
+                    let angle = (hh * 30 - 90) * Math.PI / 180;
+                    let x1 = centerX + (radius - 10) * Math.cos(angle);
+                    let y1 = centerY + (radius - 10) * Math.sin(angle);
+                    let x2 = centerX + radius * Math.cos(angle);
+                    let y2 = centerY + radius * Math.sin(angle);
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+                }
+                const hour = clocks[i].hour;
+                const minute = clocks[i].minute;
+                const hourAngle = (hour % 12) * 30 + minute * 0.5 - 90;
+                const minuteAngle = minute * 6 - 90;
+                let hx = centerX + 40 * Math.cos(hourAngle * Math.PI / 180);
+                let hy = centerY + 40 * Math.sin(hourAngle * Math.PI / 180);
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(hx, hy);
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                let mx = centerX + 55 * Math.cos(minuteAngle * Math.PI / 180);
+                let my = centerY + 55 * Math.sin(minuteAngle * Math.PI / 180);
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(mx, my);
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 4, 0, 2*Math.PI);
+                ctx.fillStyle = "#6b1e1e";
+                ctx.fill();
+            }
+        };
+        return {html, draw};
+    }
+    checkers[2] = () => {
+        const expected = ["acute", "right", "obtuse"];
+        for(let i=0; i<3; i++) {
+            const selected = document.getElementById(`clockSelect_${i}`)?.value;
+            if(selected !== expected[i]) return false;
+        }
+        return true;
+    };
+    
+    // ========= ЗАДАНИЕ 3 =========
+    function buildTask3() {
+        return `<div class="task-card"><div class="task-title">Задание 3</div><div class="task-theme">Единицы измерения длины</div>
+        <div class="task-instr">Переведи и заполни пропуски.</div>
+        <div class="unit-row">50 см = <input type="text" id="task3_1" autocomplete="off"> дм</div>
+        <div class="unit-row">12 мм = <input type="text" id="task3_2" autocomplete="off"> см <input type="text" id="task3_3" autocomplete="off"> мм</div>
+        <div class="unit-row">30 дм = <input type="text" id="task3_4" autocomplete="off"> м</div>
+        <div class="unit-row">2 дм 4 см = <input type="text" id="task3_5" autocomplete="off"> см</div>
+        <div class="unit-row">8 дм – 50 см + 20 мм = <input type="text" id="task3_6" autocomplete="off"> см</div>
+        </div>`;
+    }
+    checkers[3] = () => {
+        if(parseFloat(document.getElementById('task3_1')?.value) !== 5) return false;
+        if(parseFloat(document.getElementById('task3_2')?.value) !== 1) return false;
+        if(parseFloat(document.getElementById('task3_3')?.value) !== 2) return false;
+        if(parseFloat(document.getElementById('task3_4')?.value) !== 3) return false;
+        if(parseFloat(document.getElementById('task3_5')?.value) !== 24) return false;
+        let v6 = parseFloat(document.getElementById('task3_6')?.value);
+        if(Math.abs(v6 - 32) > 0.01) return false;
+        return true;
+    };
+    
+    // ========= ЗАДАНИЕ 4 =========
+    function buildTask4() {
+        let expressions = [
+            {text:"43 + 27 - 51 + 29", expected:[1,2,3]},
+            {text:"23 - 4 × 4 + 18 : 2", expected:[3,1,4,2]},
+            {text:"12 + ( 3 + 8 ) - ( 15 - 7 )", expected:[3,1,4,2]}
+        ];
+        let html = `<div class="task-card"><div class="task-title">Задание 4</div><div class="task-theme">Порядок действий в числовых выражениях</div>
+        <div class="task-instr">Сверху над знаками укажи последовательность действий (цифрами 1,2,3...).</div>
+        <div style="margin-top: 20px;">`;
+        for(let eidx=0; eidx<expressions.length; eidx++) {
+            let parts = expressions[eidx].text.split(/([+\-×÷:])/);
+            html += `<div class="order-wrap"><div class="expr-line">`;
+            let stepIdx=0;
+            for(let p of parts) {
+                if(p.match(/[+\-×÷:]/)) {
+                    html += `<span style="position:relative; display:inline-block; margin:0 4px;">
+                        <span style="position:absolute; top:-28px; left:50%; transform:translateX(-50%);">
+                            <input type="text" id="step_${eidx}_${stepIdx}" class="step-select" maxlength="1" style="width:32px; text-align:center;" autocomplete="off">
+                        </span>${p}</span>`;
+                    stepIdx++;
+                } else {
+                    html += `<span>${p}</span>`;
+                }
+            }
+            html += `</div></div>`;
+        }
+        html += `</div></div>`;
+        return html;
+    }
+    checkers[4] = () => {
+        const expected = [[1,2,3],[3,1,4,2],[3,1,4,2]];
+        for(let i=0;i<3;i++) {
+            let fields = document.querySelectorAll(`#step_${i}_0, #step_${i}_1, #step_${i}_2, #step_${i}_3`);
+            for(let idx=0; idx<expected[i].length; idx++) {
+                let val = fields[idx]?.value.trim();
+                if(parseInt(val) !== expected[i][idx]) return false;
+            }
+        }
+        return true;
+    };
+    
+    // ========= ЗАДАНИЕ 5 =========
+    function buildTask5() {
+        return `<div class="task-card"><div class="task-title">Задание 5</div><div class="task-theme">Решение задач разного вида</div>
+        <div class="task-instr">Запиши к задаче решение с пояснениями и ответ.</div>
+        <div class="task5-text">Вокруг школы ученики посадили 16 кустов роз; шиповника – в 4 раза меньше, чем роз, а сирени – столько, сколько роз и шиповника вместе. Сколько кустов сирени посадили ученики вокруг школы?</div>
+        <textarea rows="4" id="task5Answer" placeholder="Решение: ..." autocomplete="off" style="width:100%; font-size:1.2rem; font-weight:bold;"></textarea>
+        </div>`;
+    }
+    checkers[5] = () => {
+        let text = document.getElementById('task5Answer')?.value || "";
+        let norm = text.replace(/\s+/g, ' ').toLowerCase();
+        let has20 = /20/.test(norm);
+        let has16 = /16/.test(norm);
+        let hasDivide = /16\s*[:/÷]\s*4/.test(norm);
+        let hasPlus = /\+/.test(norm);
+        if(has20 && has16 && hasDivide && hasPlus) return true;
+        if(has20 && norm.includes('16') && (norm.includes('+') && (norm.includes(':')||norm.includes('/')))) return true;
+        return false;
+    };
+    
+    // ========= ЗАДАНИЕ 6 =========
+    function buildTask6() {
+        let questions = ["Сумму чисел 9 и 1 увеличь в 9 раз.", "Разность чисел 45 и 24 уменьши в 3 раза.", "Частное чисел 20 и 4 увеличь 7 раз.", "Произведение чисел 8 и 3 уменьши в 6 раз."];
+        let allOptions = [90,7,35,4];
+        let html = `<div class="task-card"><div class="task-title">Задание 6</div><div class="task-theme">Уменьшение и увеличение числа в несколько раз</div>
+        <div class="task-instr">Составь пары.</div>
+        <table class="pair-table">`;
+        for(let i=0;i<questions.length;i++) {
+            let shuffled = [...allOptions];
+            for(let k=shuffled.length-1;k>0;k--){let j=Math.floor(Math.random()*(k+1));[shuffled[k],shuffled[j]]=[shuffled[j],shuffled[k]];}
+            html += `<tr><td style="font-weight:bold; font-size:1.2rem;">${questions[i]}</td>
+            <td><select id="task6_${i}" autocomplete="off" style="font-weight:bold; font-size:1rem;">
+                <option value="" disabled selected>— выбери —</option>`;
+            for(let opt of shuffled) html += `<option value="${opt}">${opt}</option>`;
+            html += `</select>  </select> <tr></tr>`;
+        }
+        html += `</table></div>`;
+        return html;
+    }
+    checkers[6] = () => {
+        let correct = [90,7,35,4];
+        for(let i=0;i<4;i++) {
+            let val = parseInt(document.getElementById(`task6_${i}`)?.value);
+            if(val !== correct[i]) return false;
+        }
+        return true;
+    };
+    
+    // ========= ЗАДАНИЕ 7 =========
+    function buildTask7() {
+        let tasks = ["Масса дыни 8 кг. Сколько весит её половина?", "Велосипедист проехал 16 км, что составило 2/8 всего пути. Какова длина всего пути?", "Пакет картошки весит 12 кг. Сколько весит 3/4 этого мешка?"];
+        let options = ["8:2х1=4", "16:2х8=64", "12:4х3=9", "16-8х2=16", "8-1х2=14", "12-3х4=36"];
+        let html = `<div class="task-card"><div class="task-title">Задание 7</div><div class="task-theme">Доли. Решение задач</div>
+        <div class="task-instr">Соедини задачу с её решением.</div>
+        <table class="pair-table">`;
+        for(let i=0;i<3;i++) {
+            let shuffled = [...options];
+            for(let k=shuffled.length-1;k>0;k--){let j=Math.floor(Math.random()*(k+1));[shuffled[k],shuffled[j]]=[shuffled[j],shuffled[k]];}
+            html += `<tr><td style="font-weight:bold;">${tasks[i]} </td>
+            <td><select id="task7_${i}" autocomplete="off" style="font-weight:bold;">
+                <option value="" disabled selected>— выбери —</option>`;
+            for(let opt of shuffled) html += `<option value="${opt}">${opt}</option>`;
+            html += `</select>  </select> </td></tr>`;
+        }
+        html += `</tr></div>`;
+        return html;
+    }
+    checkers[7] = () => {
+        let correct = ["8:2х1=4","16:2х8=64","12:4х3=9"];
+        for(let i=0;i<3;i++) {
+            let val = document.getElementById(`task7_${i}`)?.value;
+            if(normalizeAnswer(val) !== normalizeAnswer(correct[i])) return false;
+        }
+        return true;
+    };
+    
+    // ========= ЗАДАНИЕ 8 =========
+    function buildTask8() {
+        return `<div class="task-card"><div class="task-title">Задание 8</div><div class="task-theme">Периметр прямоугольника</div>
+        <div class="task-instr">Найди периметр прямоугольника со сторонами 4 см и 3 см.</div>
+        <div style="font-size:1.3rem; font-weight:bold; margin:15px 0;">
+            <label><input type="radio" name="perimeter" value="14"> 14 см</label> &nbsp;&nbsp;
+            <label><input type="radio" name="perimeter" value="11"> 11 см</label> &nbsp;&nbsp;
+            <label><input type="radio" name="perimeter" value="7"> 7 см</label> &nbsp;&nbsp;
+            <label><input type="radio" name="perimeter" value="10"> 10 см</label>
+        </div>
+        </div>`;
+    }
+    checkers[8] = () => {
+        let selected = document.querySelector('input[name="perimeter"]:checked');
+        return selected && selected.value === "14";
+    };
+    
+    // ========= ЗАДАНИЕ 9 =========
+    function buildTask9() {
+        return `<div class="task-card"><div class="task-title">Задание 9</div><div class="task-theme">Геометрические фигуры</div>
+        <div class="task-instr">Выбери слова, которыми можно назвать изображенную фигуру.</div>
+        <canvas id="shapeCanvas" width="160" height="120" style="background:#fff; border-radius:16px; margin-bottom:15px;"></canvas><br>
+        <div style="font-weight:bold; font-size:1.1rem;">
+            <label><input type="checkbox" id="ch1"> Четырёхугольник</label><br>
+            <label><input type="checkbox" id="ch2"> Квадрат</label><br>
+            <label><input type="checkbox" id="ch3"> Многоугольник</label><br>
+            <label><input type="checkbox" id="ch4"> Прямоугольник</label>
+        </div>
+        </div>`;
+    }
+    function drawRectangle() {
+        let canvas = document.getElementById('shapeCanvas');
+        if(canvas) {
+            let ctx = canvas.getContext('2d');
+            ctx.fillStyle = "#f0d2d9";
+            ctx.fillRect(25,25,110,70);
+            ctx.strokeRect(25,25,110,70);
+        }
+    }
+    checkers[9] = () => {
+        return document.getElementById('ch1')?.checked === true &&
+               document.getElementById('ch2')?.checked === false &&
+               document.getElementById('ch3')?.checked === true &&
+               document.getElementById('ch4')?.checked === true;
+    };
+    
+    // ========= АНИМАЦИЯ ЦВЕТОЧКОВ =========
+    function startContinuousFlowers() {
+        if(flowerInterval) clearInterval(flowerInterval);
+        const zone = document.getElementById('flowerZone');
+        if(!zone) return;
+        flowerInterval = setInterval(() => {
+            if(!document.getElementById('pageResult')?.classList.contains('active-page')) {
+                if(flowerInterval) clearInterval(flowerInterval);
+                flowerInterval = null;
+                return;
+            }
+            let count = Math.floor(Math.random() * 24) + 20;
+            for(let i=0;i<count;i++) {
+                let flower = document.createElement('div');
+                flower.className = 'flower';
+                flower.innerHTML = ['🌸','🌼','🌻','🌺','🌸','🌷','💮','🌼','🌸'][Math.floor(Math.random()*9)];
+                let size = 12 + Math.random() * 18;
+                flower.style.fontSize = size + 'px';
+                flower.style.left = Math.random() * 100 + '%';
+                flower.style.bottom = '0px';
+                let direction = Math.random() > 0.5 ? 1 : -1;
+                flower.style.setProperty('--dir', direction);
+                let duration = 2.5 + Math.random() * 3.2;
+                flower.style.animationDuration = duration + 's';
+                flower.style.animationDelay = (Math.random() * 0.9) + 's';
+                zone.appendChild(flower);
+                setTimeout(() => flower.remove(), duration * 1000 + 700);
+            }
+        }, 650);
+    }
+    function stopFlowers() {
+        if(flowerInterval) {
+            clearInterval(flowerInterval);
+            flowerInterval = null;
+        }
+        const zone = document.getElementById('flowerZone');
+        if(zone) zone.innerHTML = '';
+    }
+    
+    // ========= ГЕНЕРАЦИЯ СТРАНИЦ (всего 11: титул + 9 заданий + результат) =========
+    function buildAllPages() {
+        let container = document.getElementById('pagesContainer');
+        container.innerHTML = '';
+        for(let i=1;i<=9;i++) {
+            let div = document.createElement('div');
+            div.id = `page${i}`;
+            div.className = 'page';
+            let content = '';
+            let afterRender = null;
+            if(i===1) content = buildTask1();
+            if(i===2) { let res = buildTask2(); content = res.html; afterRender = res.draw; }
+            if(i===3) content = buildTask3();
+            if(i===4) content = buildTask4();
+            if(i===5) content = buildTask5();
+            if(i===6) content = buildTask6();
+            if(i===7) content = buildTask7();
+            if(i===8) content = buildTask8();
+            if(i===9) { content = buildTask9(); afterRender = drawRectangle; }
+            div.innerHTML = content + `<div class="flex-buttons"><button class="check-btn" id="checkBtn_${i}">Проверить задание</button><span id="feedback_${i}" class="check-feedback"></span><button id="nextBtn_${i}" disabled>Следующее задание</button></div>`;
+            container.appendChild(div);
+            pages[i] = div;
+            if(afterRender) setTimeout(afterRender, 20);
+        }
+        // Страница результатов (11-я)
+        let resDiv = document.createElement('div');
+        resDiv.id = 'pageResult';
+        resDiv.className = 'page';
+        resDiv.innerHTML = `<div class="result-final"><div class="task-title">Результаты работы</div>
+        <div id="resultText" style="font-size:1.4rem; font-weight:bold;"></div>
+        <div id="gradeMsg" style="font-size:1.8rem; font-weight:800; margin:10px 0;"></div>
+        <div id="motivationMsg" class="motivation"></div>
+        <button id="finishWorkBtn">Завершить работу</button>
+        <div class="reminder">Не забудь нажать на кнопку "Завершить работу!"</div>
+        <div id="flowerZone" class="flower-animation"></div>
+        </div>`;
+        container.appendChild(resDiv);
+        pages[10] = resDiv;
+    }
+    
+    function showPage(pageNum) {
+        if(pageNum === 10) {
+            startContinuousFlowers();
+        } else {
+            stopFlowers();
+        }
+        document.getElementById('pageTitle')?.classList.remove('active-page');
+        for(let p=1;p<=10;p++) if(pages[p]) pages[p].classList.remove('active-page');
+        if(pageNum===0) document.getElementById('pageTitle').classList.add('active-page');
+        else if(pages[pageNum]) pages[pageNum].classList.add('active-page');
+        currentPage = pageNum;
+    }
+    
+    function attachEvents() {
+        for(let i=1;i<=9;i++) {
+            document.getElementById(`checkBtn_${i}`)?.addEventListener('click', () => {
+                let correct = checkers[i]();
+                registerCheck(i, correct);
+            });
+            document.getElementById(`nextBtn_${i}`)?.addEventListener('click', () => {
+                if(i<9) showPage(i+1);
+                else showPage(10);
+            });
+        }
+        const finishBtn = document.getElementById('finishWorkBtn');
+        if(finishBtn) finishBtn.addEventListener('click', sendToSheet);
+    }
+    
+    async function sendToSheet() {
+        if(sendInProgress) return;
+        sendInProgress = true;
+        let btn = document.getElementById('finishWorkBtn');
+        if(btn) btn.disabled = true;
+        let correctCount = totalCorrect;
+        let errors = 9 - correctCount;
+        let grade = '';
+        if(correctCount === 9) grade = '5';
+        else if(correctCount >= 7) grade = '4';
+        else if(correctCount >= 4) grade = '3';
+        else grade = '2';
+        let motiv = '';
+        if(grade === '5') motiv = 'Отличная работа! Высокий уровень знаний!';
+        else if(grade === '4') motiv = 'Хорошо! Но ты можешь лучше!';
+        else if(grade === '3') motiv = 'Уровень знаний средний. Надо ещё упорно тренироваться!';
+        else motiv = 'Очень плохо! Запомни: упорные тренировки достигнут высоких результатов! Заставь себя тренироваться!';
+        
+        document.getElementById('resultText').innerHTML = `Верно: ${correctCount} / 9 | Ошибок: ${errors}`;
+        document.getElementById('gradeMsg').innerHTML = `Оценка за работу: ${grade}`;
+        document.getElementById('motivationMsg').innerHTML = motiv;
+        
+        let payload = { name: studentFullName, correct: correctCount, total: 9, errors: errors, grade: grade };
+        try {
+            await fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+        } catch(e) { console.warn(e); }
+        if(btn) btn.disabled = true;
+        sendInProgress = false;
+    }
+    
+    document.getElementById('startBtn')?.addEventListener('click', ()=>{
+        let nameInput = document.getElementById('studentNameInput').value.trim();
+        if(nameInput === "") { document.getElementById('nameError').innerText = "Напиши полную фамилию, имя"; return; }
+        let words = nameInput.split(/\s+/);
+        if(words.length === 1 && !/[а-яё]+ов$|[а-яё]+ев$|[а-яё]+ин$/i.test(words[0])) {
+            document.getElementById('nameError').innerText = "Напиши полную фамилию, имя";
+            return;
+        }
+        studentFullName = nameInput;
+        document.getElementById('nameError').innerText = "";
+        buildAllPages();
+        attachEvents();
+        for(let i=1;i<=9;i++) { taskScore[i]=false; taskAttempted[i]=false; }
+        updateProgressUI();
+        showPage(1);
+    });
+    buildAllPages();
+    attachEvents();
+    showPage(0);
+    updateProgressUI();
+</script>
+</body>
+</html>
